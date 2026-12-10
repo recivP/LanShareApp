@@ -4,6 +4,7 @@ $ErrorActionPreference = 'Stop'
 $root = $PSScriptRoot
 $app = Join-Path $root 'lan_share_app.pyw'
 $icon = Join-Path $root 'assets\app.ico'
+$launcher = Join-Path $root 'AEGIS.exe'
 
 if (-not (Test-Path -LiteralPath $app)) {
     throw "找不到主程序：$app"
@@ -21,41 +22,52 @@ function Test-AppPython {
     return $LASTEXITCODE -eq 0
 }
 
-$pythonw = $null
+$target = $null
 $shortcutArguments = ''
 
-$pythonCommand = Get-Command python.exe -ErrorAction SilentlyContinue
-if ($pythonCommand) {
-    $pythonExe = $pythonCommand.Source
-    $candidate = Join-Path (Split-Path -Parent $pythonExe) 'pythonw.exe'
-    if ((Test-AppPython $pythonExe) -and (Test-Path -LiteralPath $candidate)) {
-        $pythonw = $candidate
-    }
-}
+# 便携版：目录里有 AEGIS.exe 时直接指向随包运行时，系统无需安装 Python。
+if (Test-Path -LiteralPath $launcher) {
+    $target = $launcher
+} else {
+    $pythonw = $null
 
-if (-not $pythonw) {
-    $pyCommand = Get-Command py.exe -ErrorAction SilentlyContinue
-    if ($pyCommand) {
-        $pythonExe = & $pyCommand.Source -3 -c "import sys; print(sys.executable)" 2>$null
-        if ($LASTEXITCODE -eq 0 -and $pythonExe) {
-            $pythonExe = "$pythonExe".Trim()
-            if (Test-AppPython $pythonExe) {
-                $candidate = Join-Path (Split-Path -Parent $pythonExe) 'pythonw.exe'
-                if (Test-Path -LiteralPath $candidate) {
-                    $pythonw = $candidate
-                } else {
-                    $pythonw = $pythonExe
+    $pythonCommand = Get-Command python.exe -ErrorAction SilentlyContinue
+    if ($pythonCommand) {
+        $pythonExe = $pythonCommand.Source
+        $candidate = Join-Path (Split-Path -Parent $pythonExe) 'pythonw.exe'
+        if ((Test-AppPython $pythonExe) -and (Test-Path -LiteralPath $candidate)) {
+            $pythonw = $candidate
+        }
+    }
+
+    if (-not $pythonw) {
+        $pyCommand = Get-Command py.exe -ErrorAction SilentlyContinue
+        if ($pyCommand) {
+            $pythonExe = & $pyCommand.Source -3 -c "import sys; print(sys.executable)" 2>$null
+            if ($LASTEXITCODE -eq 0 -and $pythonExe) {
+                $pythonExe = "$pythonExe".Trim()
+                if (Test-AppPython $pythonExe) {
+                    $candidate = Join-Path (Split-Path -Parent $pythonExe) 'pythonw.exe'
+                    if (Test-Path -LiteralPath $candidate) {
+                        $pythonw = $candidate
+                    } else {
+                        $pythonw = $pythonExe
+                    }
                 }
             }
         }
     }
-}
 
-if (-not $pythonw) {
-    Write-Host '未找到可用的 Python 3.8 及以上版本。' -ForegroundColor Yellow
-    Write-Host '请从 https://www.python.org/downloads/windows/ 安装 Python，'
-    Write-Host '安装时保留 tcl/tk 组件，并勾选 Add python.exe to PATH。'
-    exit 1
+    if (-not $pythonw) {
+        Write-Host '未找到可用的 Python 3.8 及以上版本。' -ForegroundColor Yellow
+        Write-Host '如果下载的是源码版，请从 https://www.python.org/downloads/windows/ 安装 Python，'
+        Write-Host '安装时保留 tcl/tk 组件，并勾选 Add python.exe to PATH。'
+        Write-Host '也可以改用 Release 里的便携版 AEGIS-LAN-Share.zip，解压后不需要 Python。'
+        exit 1
+    }
+
+    $target = $pythonw
+    $shortcutArguments = '"' + $app + '"'
 }
 
 $desktop = [Environment]::GetFolderPath('Desktop')
@@ -64,8 +76,8 @@ $legacyPath = Join-Path $desktop '局域网分享.lnk'
 
 $shell = New-Object -ComObject WScript.Shell
 $shortcut = $shell.CreateShortcut($shortcutPath)
-$shortcut.TargetPath = $pythonw
-$shortcut.Arguments = $shortcutArguments + '"' + $app + '"'
+$shortcut.TargetPath = $target
+$shortcut.Arguments = $shortcutArguments
 $shortcut.WorkingDirectory = $root
 $shortcut.IconLocation = $icon + ',0'
 $shortcut.Description = 'A.E.G.I.S. 局域网分享'

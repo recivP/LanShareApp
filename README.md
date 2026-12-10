@@ -23,13 +23,21 @@
 
 ## 快速开始
 
-### 环境要求
+### 便携版（推荐）
+
+从 Releases 下载 `AEGIS-LAN-Share.zip`（约 15 MB），解压到任意目录，双击 `AEGIS.exe`。
+
+- 目标电脑不需要安装 Python，压缩包里的 `runtime` 已包含 Python 与 Tcl/Tk。
+- 想要桌面图标时，双击解压目录里的 `install.ps1`，快捷方式会直接指向 `AEGIS.exe`。
+- 首次运行 Windows 会弹出防火墙提示，提示中的应用名显示为 Python，请允许专用网络访问。
+
+### 源码版（需要 Python）
+
+环境要求：
 
 - Windows 10 或 Windows 11
 - Python 3.8 及以上，安装时保留 tcl/tk 组件
 - 不需要安装任何 pip 包
-
-### 安装桌面快捷方式
 
 在项目目录打开 PowerShell：
 
@@ -69,7 +77,7 @@ pythonw .\lan_share_app.pyw
 
 手机开启热点，电脑连接该热点时，手机和电脑处在同一个局域网。程序会识别热点网段，例如 iPhone 热点常见的 `172.20.10.x`。手机浏览器打开窗口显示的网址即可访问。
 
-Windows 首次运行如果弹出防火墙提示，请允许专用网络访问。部分公共 Wi-Fi 启用了客户端隔离，设备之间可能无法互访，可以改用手机热点。
+Windows 首次运行如果弹出防火墙提示，请允许专用网络访问。便携版的提示发布者显示为 Python Software Foundation，这是随包 `runtime\pythonw.exe` 的签名，属正常现象。部分公共 Wi-Fi 启用了客户端隔离，设备之间可能无法互访，可以改用手机热点。
 
 程序会识别所有私有 IPv4 地址，优先选择物理 Wi-Fi 或有线网卡，VPN 与常见虚拟网卡会被降权。网络地址变化后不需要重启共享。
 
@@ -111,10 +119,22 @@ LanShareApp/
     FusionPixel-OFL.txt   字体许可证
   tools/
     build_icons.py        图标生成脚本
+    AegisLauncher.cs      便携版 AEGIS.exe 启动器源码
+    build_portable.ps1    便携版打包脚本
   docs/
     screenshot.png        桌面界面截图
     mobile.png            手机网页截图
 ```
+
+## 打包便携版
+
+在装有带 tcl/tk 的 Python 3.8 及以上版本的电脑上运行：
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\tools\build_portable.ps1
+```
+
+需要指定解释器时加 `-PythonExe "C:\Python314\python.exe"`。脚本把标准库、Tcl/Tk 与 `AEGIS.exe` 启动器收进 `dist\AEGIS-LAN-Share\`，再打成 `dist\AEGIS-LAN-Share.zip`。发布时把 ZIP 上传到 GitHub Releases，源码仓库里不放运行时。`dist\` 已在 `.gitignore` 中忽略。
 
 ## 第三方组件
 
@@ -124,7 +144,9 @@ Fusion Pixel 字体来自 [TakWolf/fusion-pixel-font](https://github.com/TakWolf
 
 A.E.G.I.S. stands for **Amber Endpoint Gateway for Intranet Sharing**. It turns a Windows folder into a read-only LAN file site that phones, tablets and other computers can open in a browser.
 
-Requirements are Windows 10 or 11 with Python 3.8 or newer. No pip packages are needed.
+The recommended download is `AEGIS-LAN-Share.zip` from Releases. Extract it and double-click `AEGIS.exe`. The bundled runtime already contains Python and Tcl/Tk, so the target PC needs no Python install. Windows shows a firewall prompt on first launch with the publisher named Python Software Foundation, which is the bundled `pythonw.exe`.
+
+Running from source requires Windows 10 or 11 with Python 3.8 or newer. No pip packages are needed.
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\install.ps1

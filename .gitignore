@@ -4,6 +4,7 @@ __pycache__/
 _build/
 icon_parts/
 ui-preview*.png
+dist/
 .vscode/
 Thumbs.db
 Desktop.ini
