@@ -1,0 +1,9 @@
+__pycache__/
+*.py[cod]
+*.log
+_build/
+icon_parts/
+ui-preview*.png
+.vscode/
+Thumbs.db
+Desktop.ini
