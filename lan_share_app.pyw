@@ -35,7 +35,8 @@ FONT_PATH = ASSETS_DIR / "FusionPixel.otf"
 ICON_PATH = ASSETS_DIR / "app.ico"
 WEB_ICON_PATH = ASSETS_DIR / "icon_64.png"
 FONT_FAMILY = "Fusion Pixel 12px Mono zh-Hans"
-LANGS = ("zh", "en")
+DEFAULT_LANG = "en"
+LANGS = ("en", "zh")
 
 
 def _configured_port():
@@ -185,9 +186,9 @@ def _load_saved_lang():
         with SETTINGS_PATH.open(encoding=UTF8) as handle:
             data = json.load(handle)
     except (OSError, ValueError):
-        return "zh"
+        return DEFAULT_LANG
     value = data.get("lang") if isinstance(data, dict) else None
-    return value if value in LANGS else "zh"
+    return value if value in LANGS else DEFAULT_LANG
 
 
 def current_lang():
@@ -213,8 +214,8 @@ def set_lang(lang):
 
 
 def t(key, lang=None):
-    table = TEXT.get(lang or current_lang(), TEXT["zh"])
-    return table.get(key, TEXT["zh"].get(key, key))
+    table = TEXT.get(lang or current_lang(), TEXT[DEFAULT_LANG])
+    return table.get(key, TEXT[DEFAULT_LANG].get(key, key))
 
 CRT_BG = "#151910"
 CRT_EDGE = "#0c0f08"
@@ -310,7 +311,7 @@ body::after{content:"";position:fixed;inset:0;z-index:5;pointer-events:none;back
 .fsize,.ftime{font:400 12px var(--mono);color:var(--dim);text-align:right}
 .foot{display:flex;justify-content:space-between;gap:12px;margin-top:18px;font:400 12px var(--mono);letter-spacing:0;color:var(--dim)}
 .foot span{white-space:nowrap}.foot span.mid{min-width:0;overflow:hidden;text-overflow:ellipsis}
-@media (max-width:640px){.wrap{padding-left:16px;padding-right:16px}.top{flex-wrap:wrap;align-items:flex-start}.state{margin-left:auto}.foot{flex-direction:column;align-items:flex-start;gap:4px}.foot span{white-space:normal;overflow-wrap:anywhere}.hint{display:none}.file{grid-template-columns:minmax(0,1fr) auto}.fsize,.file.head .fsize{display:none}.ftime{font-size:12px}.actions{gap:8px}.btn{flex:0 0 auto;padding:0 14px}}
+@media (max-width:640px){.wrap{padding-left:16px;padding-right:16px}.top{flex-wrap:nowrap;align-items:flex-start;gap:10px}.brand{flex:1 1 auto;min-width:0}.brand small{overflow-wrap:anywhere}.state{flex:0 0 auto;margin-left:0;margin-top:2px}.foot{flex-direction:column;align-items:flex-start;gap:4px}.foot span{white-space:normal;overflow-wrap:anywhere}.foot span.mid{overflow:visible;text-overflow:clip}.hint{display:none}.file{grid-template-columns:minmax(0,1fr) auto}.fsize,.file.head .fsize{display:none}.ftime{font-size:12px}.actions{gap:8px}.btn{flex:0 0 auto;padding:0 14px}}
 @media (max-width:520px){.brand{font-size:20px}.file{grid-template-columns:minmax(0,1fr);gap:2px;min-height:0;padding:10px 2px}.file.head{display:none}.ftime{grid-column:1;grid-row:2;text-align:left;color:var(--faint)}}
 @media (prefers-reduced-motion:reduce){.beam,.frame,.scope .roll{animation:none}.boot,.beam{display:none}}
 """

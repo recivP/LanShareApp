@@ -17,9 +17,9 @@ internal static class AegisLauncher
         if (!File.Exists(python) || !File.Exists(app))
         {
             MessageBox.Show(
-                "本程序需要随包的 runtime 目录。请重新解压完整的 AEGIS-LAN-Share.zip。\r\n\r\n" +
                 "This program needs the bundled runtime folder.\r\n" +
-                "Please extract the complete AEGIS-LAN-Share.zip again.",
+                "Please extract the complete AEGIS-LAN-Share.zip again.\r\n\r\n" +
+                "本程序需要随包的 runtime 目录，请重新解压完整的 AEGIS-LAN-Share.zip。",
                 Caption,
                 MessageBoxButtons.OK,
                 MessageBoxIcon.Error);
@@ -42,7 +42,7 @@ internal static class AegisLauncher
         catch (Exception error)
         {
             MessageBox.Show(
-                "启动失败：" + error.Message + "\r\n\r\nStartup failed.",
+                "Startup failed: " + error.Message + "\r\n\r\n启动失败，详情见上。",
                 Caption,
                 MessageBoxButtons.OK,
                 MessageBoxIcon.Error);
